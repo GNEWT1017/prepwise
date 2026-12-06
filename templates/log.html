@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Daily Log{% endblock %}
+{% block content %}
+<h1>Daily log</h1>
+<section class="card">
+  <h2>Record a day</h2>
+  {% if items %}
+  <form method="post" class="form" data-validate novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Item
+      <select name="item_id" required data-label="Item">
+        {% for i in items %}<option value="{{ i.id }}">{{ i.name }}</option>{% endfor %}
+      </select></label>
+    <label>Date<input name="log_date" type="date" value="{{ today }}" max="{{ today }}" required data-label="Date"></label>
+    <label>Prepared<input name="prepared" type="number" min="0" step="1" required data-label="Prepared"></label>
+    <label>Sold<input name="sold" type="number" min="0" step="1" required data-label="Sold"></label>
+    <button class="btn">Save entry</button>
+  </form>
+  <p class="muted small">Saving the same item and date again updates that record.</p>
+  {% else %}
+  <p class="muted">Add a menu item first.</p>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Recent entries</h2>
+  {% if rows %}
+  {% for r in rows %}
+  <form id="log-{{ r.id }}" method="post" action="{{ url_for('edit_log', log_id=r.id) }}" data-validate novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  </form>
+  {% endfor %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Item</th><th>Prepared</th><th>Sold</th><th>Waste</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td data-label="Date">{{ r.log_date }}</td>
+        <td data-label="Item">{{ r.name }}</td>
+        <td data-label="Prepared"><input form="log-{{ r.id }}" name="prepared" type="number" min="0" step="1" value="{{ r.prepared }}" data-label="Prepared" aria-label="Prepared"></td>
+        <td data-label="Sold"><input form="log-{{ r.id }}" name="sold" type="number" min="0" step="1" value="{{ r.sold }}" data-label="Sold" aria-label="Sold"></td>
+        <td data-label="Waste" class="{% if r.waste_units %}danger{% endif %}">{{ r.waste_units }} (${{ '%.2f'|format(r.waste_cost) }})</td>
+        <td><button class="btn btn-small btn-secondary" form="log-{{ r.id }}">Update</button></td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">Nothing logged yet.</p>{% endif %}
+</section>
+{% endblock %}

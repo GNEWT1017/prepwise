@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<section class="stats">
+  <div class="card stat"><span class="stat-label">Waste cost (7 days)</span>
+    <span class="stat-value danger">${{ '%.2f'|format(summary.waste_cost) }}</span></div>
+  <div class="card stat"><span class="stat-label">Units wasted</span>
+    <span class="stat-value">{{ summary.waste_units }}</span></div>
+  <div class="card stat"><span class="stat-label">Revenue (7 days)</span>
+    <span class="stat-value good">${{ '%.2f'|format(summary.revenue) }}</span></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Tomorrow's prep plan</h2>
+    {% if suggestions %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Prep</th><th>Why</th></tr></thead>
+      <tbody>
+      {% for s in suggestions %}
+        <tr>
+          <td data-label="Item">{{ s.name }}</td>
+          <td data-label="Prep">{% if s.suggested is not none %}<strong>{{ s.suggested }}</strong>{% else %}-{% endif %}</td>
+          <td data-label="Why" class="muted small">{{ s.basis }}{% if s.reason != 'no weather adjustment' %}; {{ s.reason }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}
+      <p class="muted">No menu items yet.</p>
+      <form method="post" action="{{ url_for('demo_data') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-secondary">Load sample data</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Forecast · {{ location }}</h2>
+    {% if weather_error %}
+      <p class="notice">{{ weather_error }} Suggestions still work without weather.</p>
+    {% else %}
+      <ul class="forecast">
+      {% for d in forecast %}
+        <li><span>{{ d.date }}</span><span>{{ '%.0f'|format(d.high_f) }}°F</span><span>{{ d.rain_pct }}% rain</span></li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Where the waste is coming from</h2>
+  {% if summary.top_waste %}
+    {% set top = summary.top_waste[0][1].waste_cost or 1 %}
+    {% for name, e in summary.top_waste %}
+      <div class="bar-row">
+        <span class="bar-name">{{ name }}</span>
+        <div class="bar"><div class="bar-fill" data-pct="{{ (100 * e.waste_cost / top)|round|int }}"></div></div>
+        <span class="bar-val">${{ '%.2f'|format(e.waste_cost) }} · {{ e.waste_pct }}%</span>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Log a few days of prep to see your biggest sources of waste.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>AI coach</h2>
+  <p class="muted">Get three specific actions based on your last week of data.</p>
+  <button id="insights-btn" class="btn" type="button">Get AI insights</button>
+  <div id="insights-out" class="insights" aria-live="polite"></div>
+</section>
+{% endblock %}

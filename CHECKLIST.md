@@ -26,8 +26,8 @@
 - [x] CSV export
 
 ## GitHub and Documentation
-- [ ] New GitHub repo created just for this project (YOU do this)
-- [ ] Repo public or instructor added as collaborator (YOU do this)
+- [x] New GitHub repo created just for this project (YOU do this)
+- [x] Repo public or instructor added as collaborator (YOU do this)
 - [x] README.md with description, install/run steps, environment variables
 
 ## Bonus
